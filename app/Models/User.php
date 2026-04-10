@@ -21,6 +21,7 @@ class User extends Authenticatable
         'name',
         'email',
         'password',
+        'role',
     ];
 
     /**
@@ -45,4 +46,18 @@ class User extends Authenticatable
             'password' => 'hashed',
         ];
     }
+
+    public function member()
+{
+    return $this->hasOne(Member::class, 'user_id'); // Ganti 'user_id' jika nama kolom di tabel members berbeda
 }
+
+public function wishlists()
+{
+    // Ini mengasumsikan nama tabel pivot kamu adalah 'wishlists'
+    return $this->belongsToMany(Book::class, 'wishlists', 'user_id', 'book_id')->withTimestamps();
+}
+
+
+}
+

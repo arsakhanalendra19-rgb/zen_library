@@ -10,12 +10,20 @@ return Application::configure(basePath: dirname(__DIR__))
         commands: __DIR__.'/../routes/console.php',
         health: '/up',
     )
-  ->withMiddleware(function (Middleware $middleware): void {
-    $middleware->validateCsrfTokens(except: [
-        'admin/books/store', // Ini 'penyelamat' agar tidak Page Expired saat simpan
-        'admin/books/*',     // Tambahkan ini juga untuk jaga-jaga fitur Delete/Edit
-    ]);
-})
-    ->withExceptions(function (Exceptions $exceptions): void {
+    ->withMiddleware(function (Middleware $middleware) {
+        // 1. Daftarkan ALIAS middleware 'role' di sini
+        $middleware->alias([
+            'role' => \App\Http\Middleware\CheckRole::class,
+        ]);
+
+        // 2. CSRF (Biarkan saja jika kamu memang butuh mengecualikan ini)
+        $middleware->validateCsrfTokens(except: [
+            'register',
+            'register/*',
+            'login',
+            'logout'
+        ]);
+    })
+    ->withExceptions(function (Exceptions $exceptions) {
         //
     })->create();
